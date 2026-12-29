@@ -1,0 +1,14 @@
+{
+    "name": "lelyaler/2rism-modx",
+    "description": "2rism Travel Platform — Multi-page EN/RU MODX Revolution 3 engineering showcase (Fenom/pdoTools, MIGX, xPDO, Technical SEO & Schema.org JSON-LD)",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Tworism\\": "src/"
+        }
+    }
+}

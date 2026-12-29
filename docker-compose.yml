@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-modx}
+      MARIADB_USER: ${DB_USER:-modx}
+      MARIADB_PASSWORD: ${DB_PASS:-modx_pass}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:-modx_root_pass}
+    volumes:
+      - modx_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-u${DB_USER:-modx}", "-p${DB_PASS:-modx_pass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8090}:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-modx}
+      DB_USER: ${DB_USER:-modx}
+      DB_PASS: ${DB_PASS:-modx_pass}
+      APP_URL: http://localhost:${APP_PORT:-8090}
+    volumes:
+      - modx_html_data:/var/www/html
+      - ./assets/templates/2rism:/var/www/html/assets/templates/2rism
+      - ./core/elements:/var/www/html/core/elements
+      - ./core/components/tworism:/var/www/html/core/components/tworism
+      - ./scripts:/var/www/scripts
+
+volumes:
+  modx_db_data:
+  modx_html_data:
